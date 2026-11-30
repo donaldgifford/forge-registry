@@ -1,0 +1,43 @@
+# ${project_name}
+
+${project_description}
+
+## Setup
+
+Tools are pinned in `mise.toml` and installed by [mise](https://mise.jdx.dev):
+
+```bash
+mise trust && mise install
+just ci
+```
+
+`just ci` runs everything CI runs (formatting, clippy, cargo-deny, tests,
+doctests) plus the docs build and the YAML, Markdown, and workflow linters. If
+it passes, the checkout is ready to work in.
+
+## Usage
+
+`just` with no arguments lists every recipe. The ones used most:
+
+```bash
+just build   # build the workspace
+just test    # run the tests with nextest
+just fmt     # format Rust and TOML
+just check   # pre-commit gate: fmt-check, clippy, test
+```
+
+## Layout
+
+```text
+Cargo.toml                workspace: shared metadata, lints, dependency versions
+crates/${crate_name}/     library crate
+justfile                  task runner
+mise.toml                 pinned tools
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, commit, and release
+conventions, and `CLAUDE.md` for the development notes.
+
+## License
+
+${license}

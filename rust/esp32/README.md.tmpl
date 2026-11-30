@@ -2,6 +2,92 @@
 
 ${project_description}
 
-## Getting Started
+## Setup
 
-TODO: Add getting started instructions.
+Tools are pinned in `mise.toml` and installed by [mise](https://mise.jdx.dev):
+
+```bash
+mise trust && mise install
+just ci
+```
+
+`just ci` runs everything CI runs (formatting, clippy, cargo-deny, tests,
+doctests) plus the docs build and the YAML, Markdown, and workflow linters. It
+covers the host workspace and the formatting of the firmware crate. It does not
+cross-compile the firmware, and neither does CI.
+
+## Layout
+
+```text
+Cargo.toml                 host workspace: shared metadata, lints, dependencies
+crates/${crate_name}/      pure Rust logic; builds and tests on the host
+firmware/                  ESP-IDF binary crate; its own workspace root
+cfg.toml.example           firmware config template, compiled into the binary
+justfile                   task runner
+mise.toml                  pinned tools
+```
+
+Put everything that can be tested without a board in `crates/${crate_name}`.
+`firmware/` depends on it and holds only the hardware-specific code.
+
+## Firmware
+
+Build and flash only through the `just firmware-*` recipes:
+
+```bash
+just firmware-build            # debug build
+just firmware-build --release  # size-optimised build
+just firmware-run              # build, flash, and open the serial monitor
+just firmware-clean            # remove firmware build artifacts
+```
+
+The first build downloads ESP-IDF v5.3.3 and its toolchain into
+`firmware/.embuild/` and takes several minutes. Later builds reuse it.
+
+`firmware/Cargo.lock` is committed. The first build after scaffolding moves the
+two local crates to their sorted position in it without changing any version;
+commit that once.
+
+### Why not plain `cargo build`
+
+The repository uses two toolchains:
+
+- The **host toolchain** is the stable Rust pinned in `mise.toml`. It builds
+  and tests the workspace.
+- The **firmware toolchain** is the dated nightly pinned in
+  `firmware/rust-toolchain.toml`, with `rust-src`. The firmware builds `std`
+  from source (`build-std`), which needs nightly.
+
+Under mise, `cargo` always runs the host toolchain. It ignores
+`firmware/rust-toolchain.toml` and `RUSTUP_TOOLCHAIN`, so `cargo build` inside
+`firmware/` fails with ``can't find crate for `core` ``. The recipes read the
+channel from `firmware/rust-toolchain.toml` and call `cargo +<channel>`, and
+they install that toolchain on first use.
+
+The nightly is pinned to a date on purpose; `firmware/rust-toolchain.toml`
+explains why and when to move it.
+
+### Configuration
+
+`firmware/build.rs` compiles a config file into the binary: `cfg.toml` at the
+repository root if it exists, otherwise `cfg.toml.example`. Copy the example to
+`cfg.toml` for board-specific values. `cfg.toml` is git-ignored, so credentials
+in it are not committed.
+
+### Target
+
+The firmware is set up for **ESP32-C3** only (`riscv32imc-esp-espidf`). To
+build for another RISC-V ESP32, change the target in
+`firmware/.cargo/config.toml`. Xtensa chips (ESP32, ESP32-S2, ESP32-S3) need
+the `esp` toolchain from `espup` instead of nightly, which this layout does not
+set up.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, commit, and release
+conventions, and `CLAUDE.md` for the development notes. Only `${crate_name}` is
+published to crates.io; the firmware is built and flashed from source.
+
+## License
+
+${license}
