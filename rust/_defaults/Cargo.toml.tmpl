@@ -1,0 +1,52 @@
+[workspace]
+members = ["crates/${crate_name}"]
+resolver = "2"
+
+# Inherited by member crates with `<key>.workspace = true`.
+[workspace.package]
+edition = "2024"
+# Minimum supported Rust version. This is separate from the development
+# toolchain pinned in mise.toml; the MSRV job in CI reads this value.
+rust-version = "${rust_msrv}"
+%{ if license != "none" ~}
+license = "${license}"
+%{ endif ~}
+repository = "https://${git_provider.host}/${git_provider.org}/${project_name}"
+
+# These lints only apply to crates that opt in with:
+#
+#   [lints]
+#   workspace = true
+#
+# A member crate without that table is not linted at all.
+[workspace.lints.clippy]
+# Correctness
+correctness = { level = "deny", priority = -1 }
+
+# Performance
+perf = { level = "warn", priority = -1 }
+large_enum_variant = { level = "warn" }
+inefficient_to_string = { level = "warn" }
+
+# Style
+style = { level = "warn", priority = -1 }
+needless_return = { level = "allow" }         # sometimes explicit returns are clearer
+module_name_repetitions = { level = "allow" }
+
+# Pedantic (opt-in, useful ones)
+cast_possible_truncation = { level = "warn" }
+cast_sign_loss = { level = "warn" }
+cast_precision_loss = { level = "warn" }
+missing_errors_doc = { level = "warn" }
+missing_panics_doc = { level = "warn" }
+
+# Restriction (opt-in, safety-relevant)
+undocumented_unsafe_blocks = { level = "deny" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+# Shared dependency versions. Member crates inherit an entry with
+# `<name> = { workspace = true }`. Only list what a crate uses.
+[workspace.dependencies]

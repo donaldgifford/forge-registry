@@ -1,6 +1,6 @@
 name        = "rust-std"
 description = "Rust Standard Repo"
-version     = "0.3.0"
+version     = "0.4.0"
 tags        = ["rust", "std"]
 
 # forge v0.8 variable syntax (IMPL-0003): bareword types + `validation`
@@ -43,6 +43,28 @@ variable "license" {
   validation {
     condition     = contains(["MIT", "Apache-2.0", "BSD-3-Clause", "none"], var.license)
     error_message = "license must be one of: MIT, Apache-2.0, BSD-3-Clause, none."
+  }
+}
+
+variable "crate_name" {
+  description = "Name of the library crate (crates/<crate_name>), published to crates.io"
+  type        = string
+  default     = project_name
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]*$", var.crate_name))
+    error_message = "crate_name must be lowercase kebab-case (letters, digits, hyphens; starts with a letter)."
+  }
+}
+
+variable "rust_msrv" {
+  description = "Minimum supported Rust version (rust-version in Cargo.toml; the CI MSRV job reads it from there). Separate from the dev toolchain in mise.toml"
+  type        = string
+  default     = "1.92"
+
+  validation {
+    condition     = can(regex("^1\\.[0-9]+(\\.[0-9]+)?$", var.rust_msrv))
+    error_message = "rust_msrv must be a Rust version such as 1.92 or 1.92.0."
   }
 }
 

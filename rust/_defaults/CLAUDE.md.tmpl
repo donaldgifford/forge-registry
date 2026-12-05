@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with
+code in this repository.
+
+## Project Overview
+
+${project_description}
+
+## Architecture
+
+A Cargo workspace. The root `Cargo.toml` holds the shared package metadata,
+lints, and dependency versions; crates live under `crates/`.
+
+- **`crates/${crate_name}/`** — the library crate, published to crates.io.
+
+## Build Commands
+
+Tasks run through [just](https://just.systems/); `just` with no arguments lists
+every recipe. There is no Makefile.
+
+```bash
+just build      # cargo build --workspace
+just clippy     # cargo clippy --workspace --all-targets -- -D warnings
+just test       # cargo nextest run --workspace
+just test-doc   # doctests (nextest does not run them)
+just fmt        # rustfmt and taplo, in place
+just fmt-check  # rustfmt and taplo, check only
+just check      # pre-commit gate: fmt-check, clippy, test
+just ci         # everything CI runs, plus the YAML/Markdown/workflow linters
+```
+
+### Run a single test
+
+Arguments after `just test` go to nextest:
+
+```bash
+just test greets                                # tests whose name contains "greets"
+just test -E "'test(=tests::greets_by_name)'"   # one test, by exact name
+```
+
+## Development Environment
+
+Managed via [mise](https://mise.jdx.dev/). Run `mise trust && mise install` to
+set up Rust, `just`, and the lint and test tools, then `just ci` to confirm the
+checkout is healthy.
+
+Under mise, `cargo` runs the Rust version pinned in `mise.toml`. That is the
+development toolchain. The minimum supported Rust version is separate: it is
+`rust-version` in the root `Cargo.toml`, and the MSRV job in CI reads it from
+there.
+
+## Key Design Decisions
+
+- Every member crate has `[lints] workspace = true` in its `Cargo.toml`. Without
+  it the lints in the root `Cargo.toml` do not apply to that crate.
+- `missing_docs` is on: every public item needs a doc comment.
+- `unsafe` blocks need a `// SAFETY:` comment (`undocumented_unsafe_blocks` is
+  denied).
+- Dependency versions are declared once under `[workspace.dependencies]` and
+  inherited with `{ workspace = true }`. Do not declare a dependency nothing
+  uses.
+- `rustfmt.toml` and `[workspace.package]` must name the same edition.
+- `just ci` is the single command that reproduces CI. Run it before opening a
+  PR.

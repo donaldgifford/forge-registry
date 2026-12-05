@@ -20,9 +20,9 @@ go/                     # Go blueprints
 ├── std/                # Go standard blueprint (minimal)
 └── ext/                # Go extended blueprint (more variables, CI, security workflow)
 rust/                   # Rust blueprints
-├── _defaults/          # Shared Rust defaults (Makefile, Cargo.toml, clippy/rustfmt, CI workflows)
-├── std/                # Rust standard blueprint
-└── esp32/              # Rust ESP32 embedded blueprint
+├── _defaults/          # Shared Rust defaults (justfile, mise.toml, Cargo workspace, clippy/rustfmt/deny, CI workflows)
+├── std/                # Rust standard blueprint (workspace + one library crate)
+└── esp32/              # Rust ESP32-C3 blueprint (host workspace + firmware/ ESP-IDF crate)
 ```
 
 Each blueprint has a `blueprint.hcl` defining its name, variables, hooks, sync
@@ -67,7 +67,13 @@ index is `registry.hcl` at the repo root.
 - **Template files** use `.tmpl` extension and HCL2 syntax. Files without
   `.tmpl` are copied verbatim and never parsed by the engine.
 - **`_defaults/` directories** provide inherited files — category-level defaults
-  override registry-level defaults (last wins).
+  override registry-level defaults (last wins), and the blueprint directory
+  overrides both. A later layer **replaces the whole file; nothing is merged**.
+  Files are matched on the source name _including_ `.tmpl`, so `justfile.tmpl`
+  replaces `justfile.tmpl`, but `mise.toml.tmpl` does not replace `mise.toml`:
+  both render to the same output path and the later layer silently wins while
+  the lockfile records two entries. Keep the name identical across layers, or
+  list the inherited one in `defaults { exclude }`.
 - **`rename` blocks in blueprint.hcl** map template directory names (e.g.,
   `${project_name}/`) to their output location (`.`). The template directory
   name itself uses `${project_name}` syntax, not `{{project_name}}`.
