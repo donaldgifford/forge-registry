@@ -4,18 +4,25 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [unreleased]
+## [0.2.0] - 2026-12-05
 
 ### Features
 
 - *(ci)* Add pr-semver-tag composite action ([#32](https://github.com/donaldgifford/forge-registry/issues/32))
 - *(ci)* Gate blueprint changes on a version bump ([#33](https://github.com/donaldgifford/forge-registry/issues/33))
+- *(ci)* Single-commit release flow, retire the changelog workflows ([#34](https://github.com/donaldgifford/forge-registry/issues/34))
+- *(rust)* Port the just/mise project setup into rust/std and rust/esp32 ([#45](https://github.com/donaldgifford/forge-registry/issues/45))
+
+### Bug Fixes
+
+- *(ci)* Normalise dependabot's semver labels to patch ([#35](https://github.com/donaldgifford/forge-registry/issues/35))
 
 ### Documentation
 
 - *(inv-0002)* CI enforcement of blueprint version bumps and registry sync ([#27](https://github.com/donaldgifford/forge-registry/issues/27))
 - *(inv-0003)* Go/k8s scaffold audit with registry-source addendum ([#29](https://github.com/donaldgifford/forge-registry/issues/29))
 - *(adr-0001)* Drop Forgejo as a render target, keep conditional rendering ([#31](https://github.com/donaldgifford/forge-registry/issues/31))
+- Document the new PR to release lifecycle ([#36](https://github.com/donaldgifford/forge-registry/issues/36))
 
 ## [0.1.2] - 2026-08-19
 

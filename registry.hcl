@@ -20,17 +20,17 @@ blueprint "go/ext" {
 blueprint "rust/std" {
   path          = "rust/std"
   description   = "Rust Standard Repo"
-  version       = "0.3.0"
+  version       = "0.4.0"
   tags          = ["rust", "std"]
-  latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
+  latest_commit = "f74abbf3f078e6ab851921953b6e79428deea9c6"
 }
 
 blueprint "rust/esp32" {
   path          = "rust/esp32"
   description   = "Rust ESP32 Repo"
-  version       = "0.3.0"
+  version       = "0.4.0"
   tags          = ["rust", "esp32"]
-  latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
+  latest_commit = "f74abbf3f078e6ab851921953b6e79428deea9c6"
 }
 
 blueprint "go/kubebuilder" {
