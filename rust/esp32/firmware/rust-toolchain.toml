@@ -5,5 +5,5 @@
 # `st_atime`/`st_mtime`/`st_ctime` fields of `stat` that std's espidf code
 # still uses. Move the date forward once that is fixed upstream.
 [toolchain]
-channel = "nightly-2026-10-01"
+channel = "nightly-2026-12-12"
 components = ["rust-src"]
