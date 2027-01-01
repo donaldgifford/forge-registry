@@ -1,0 +1,125 @@
+# ${project_name} — task runner
+#
+# Run `mise install` first. It installs just, the linters and the Blood
+# toolchain pinned in mise.toml. `just` with no arguments lists the recipes.
+
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+# Every directory that roots a Blood workspace or a standalone package. Add a
+# directory here when it gets its own workspace.blood or package.blood.
+blood_roots := ".%{ if blood_spikes } spikes/p00/ws%{ endif }"
+
+# Default: list recipes
+_default:
+    @just --list --unsorted
+
+# ─── Lint & format ─────────────────────────────────────────────────
+
+# Run every linter
+[group('lint')]
+lint: lint-md lint-yaml lint-shell lint-actions lint-docs
+
+# Run markdownlint-cli2 (generated and fetched files excluded)
+[group('lint')]
+lint-md:
+    @markdownlint-cli2 "**/*.md" "#.claude" "#CHANGELOG.md" "#docs/blood"
+
+# Run markdownlint-cli2 with --fix
+[group('lint')]
+lint-md-fix:
+    @markdownlint-cli2 --fix "**/*.md" "#.claude" "#CHANGELOG.md" "#docs/blood"
+
+# Run yamllint
+[group('lint')]
+lint-yaml:
+    @yamllint .
+
+# Check YAML formatting with yamlfmt
+[group('lint')]
+lint-yaml-fmt:
+    @yamlfmt -lint .
+
+# Format YAML with yamlfmt
+[group('lint')]
+fmt-yaml:
+    @yamlfmt .
+
+# Run shellcheck and shfmt over this project's shell scripts (scripts/labels.sh comes from the blueprint registry and is linted there)
+[group('lint')]
+lint-shell:
+    @find . -name '*.sh' -not -path './.git/*' -not -path './docs/blood/*' -not -path './scripts/labels.sh' -print0 | xargs -0 shellcheck
+    @find . -name '*.sh' -not -path './.git/*' -not -path './docs/blood/*' -not -path './scripts/labels.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
+
+# Lint GitHub Actions workflows
+[group('lint')]
+lint-actions:
+    @actionlint
+
+# Validate docz documents and their indexes, once the first one exists
+[group('lint')]
+lint-docs:
+    @found=0; for d in rfc adr design impl plan investigation; do [[ -d "docs/$d" ]] && found=1; done; \
+    if [[ "$found" -eq 1 ]]; then docz validate --strict; else echo "no docz documents yet"; fi
+
+# Format the given files with prettier
+[group('lint')]
+fmt-prettier +files:
+    @prettier --write {{ files }}
+
+# ─── Blood ──────────────────────────────────────────────────────────
+#
+# Every recipe passes --db with a scratch directory, so a run shares no state
+# with the user-wide compiler cache.
+
+# Type and ownership check in every root
+[group('blood')]
+blood-check:
+    @db="$(mktemp -d)"; trap 'rm -rf "$db"' EXIT; \
+    for d in {{ blood_roots }}; do \
+      echo "== check $d"; \
+      (cd "$d" && blood --db "$db/$(echo "$d" | tr /. __)" check) || exit 1; \
+    done
+
+# Lint every root (warnings fail, advice is printed)
+[group('blood')]
+blood-lint:
+    @db="$(mktemp -d)"; trap 'rm -rf "$db"' EXIT; rc=0; \
+    for d in {{ blood_roots }}; do \
+      echo "== lint $d"; \
+      (cd "$d" && blood --db "$db/$(echo "$d" | tr /. __)" lint) || rc=1; \
+    done; exit "$rc"
+
+# Finish gate for Blood code: check, then lint
+[group('blood')]
+blood: blood-check blood-lint
+
+# ─── Test ───────────────────────────────────────────────────────────
+#
+# Scripts are run through bash, so they work whether or not the file kept its
+# executable bit.
+
+# Run the tests%{ if blood_spikes }, then every spike%{ endif }
+[group('test')]
+test: test-pkg%{ if blood_spikes } test-spikes%{ endif }
+
+# Package gate (tests/run.sh), or the tests in both profiles when there is none
+[group('test')]
+test-pkg:
+    @if [[ -f tests/run.sh ]]; then bash tests/run.sh; else \
+      db="$(mktemp -d)"; trap 'rm -rf "$db"' EXIT; \
+      blood --db "$db" test && blood --db "$db" test --release; \
+    fi
+%{ if blood_spikes ~}
+
+# Run every spike. Rerun them all after a Blood upgrade
+[group('test')]
+test-spikes:
+    @for r in spikes/*/run.sh; do [[ -f "$r" ]] || continue; echo "== $r"; bash "$r"; done
+%{ endif ~}
+
+# ─── Composite gates ────────────────────────────────────────────────
+
+# Pre-commit gate: lint, then Blood check and lint, then test
+[group('gate')]
+check: lint blood test
+    @echo "✓ Pre-commit checks passed"

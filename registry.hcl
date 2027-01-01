@@ -152,3 +152,10 @@ blueprint "go/k8s" {
   tags          = ["go", "k8s", "helm", "docker"]
   latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
 }
+
+blueprint "blood/workspace" {
+  path        = "blood/workspace"
+  description = "Blood workspace: packages under pkg/, an example program, and a test gate"
+  version     = "0.1.0"
+  tags        = ["blood", "workspace"]
+}

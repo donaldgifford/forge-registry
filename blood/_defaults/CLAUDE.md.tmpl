@@ -1,0 +1,118 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with
+code in this repository.
+
+## Project Overview
+
+${project_description}
+
+## Route
+
+- **Blood syntax, idioms, the CLI and `std`:** `blood guide`, `blood guide std`
+  and `blood guide list`. Upstream's own skill for the pinned version is
+  `docs/blood/VERSION/skills/blood/SKILL.md`. Do not follow a `blood` skill
+  written for another release.
+- **Style, naming, visibility, ownership rules, defaults and release notes:**
+  the `blood-reference` skill, from the `blood-development` plugin. It fetches
+  the docs for the installed version into `docs/blood/VERSION/` and says which
+  file answers what.
+- **FFI and ownership patterns proven by experiment:** the `blood-patterns`
+  skill, from the same plugin.
+- **The packages:** `pkg/`, in the workspace at the repository root, with a
+  program that uses them in `examples/`. Their gate is `tests/run.sh`, with
+  misuse cases in `tests/refused/`, planted defects in `tests/defects.txt` and
+  the allowed dependencies in `tests/allowed-deps.txt`.
+%{ if blood_ffi ~}
+- **C conformance checks:** `tests/conformance/`. A C oracle, compiled by the C
+  compiler, says what the platform's layout is.
+%{ endif ~}
+%{ if blood_spikes ~}
+- **Experiments and their records:** `spikes/` and `docs/evidence/`.
+%{ endif ~}
+- **Decisions and designs:** docz documents under `docs/`. Create one with
+  `docz create adr|rfc|design|impl|investigation`, and run `docz update` after
+  editing one.
+
+## Workflow
+
+```sh
+blood test --db "$scratch"   # inner loop, from the repository root
+just blood                   # finish gate for Blood code: blood check, then blood lint
+just lint                    # markdown, YAML, shell, Actions and docz
+just test-pkg                # package gate: tests/run.sh
+%{ if blood_spikes ~}
+just test                    # the package gate, then every spike under spikes/
+%{ else ~}
+just test                    # the package gate
+%{ endif ~}
+just check                   # all of the above, before a commit
+```
+
+- Always pass `--db` with a scratch directory, so a run does not share state
+  with the user-wide cache. The `just` recipes and `tests/run.sh` already do.
+- `blood lint` fails on warnings and prints advice. Fix warnings. Read advice
+  and decide.
+- CI runs `just lint`, `just blood` and `just test` with the Blood toolchain
+  that `mise.toml` pins, so a local `just check` runs the same commands.
+
+## Blood versions
+
+Blood is pre-alpha and breaks between releases with no compatibility layer.
+
+- The version is written in `mise.toml` and as `toolchain:` in every
+  `workspace.blood`. Nothing else names it: `tests/run.sh` reads the pin from
+  `workspace.blood`.
+- The docs are per version. The `blood-reference` skill fetches them into
+  `docs/blood/VERSION/`, which git ignores. `.claude/settings.json` lists
+  `docs/blood` under `worktree.symlinkDirectories`, so a Claude Code worktree
+  shares the main checkout's copy. A worktree made with `git worktree add` does
+  not, and fetches its own.
+- Each release ships `UPGRADE.md` and `api-diff.txt`. Read them before upgrading
+  and whenever something that worked stops compiling.
+- Look up a symbol with `blood map --sig` and `blood show --docs`. Look up a
+  topic with `blood guide <topic>`. Do not rely on memory or copy signatures
+  into documents.
+
+To move to a new toolchain:
+
+1. Set the new version in `mise.toml` and run `mise install`. Commit the change:
+   step 3 wants a clean tree.
+2. Fetch the docs for the new version with the `blood-reference` skill, then
+   read `UPGRADE.md` and `api-diff.txt`.
+3. In each directory that `blood_roots` lists in the `justfile`, run
+   `BLOOD_TOOLCHAIN=local blood rewrite --to NEW --from OLD` and read the notes.
+   Run it again with `--apply` to rewrite the code and bump `toolchain:`. Go
+   straight to the target release: a new compiler refuses pins below its own
+   floor.
+4. Run `just check`.
+%{ if blood_spikes ~}
+5. Add a row to the Reruns table in `docs/evidence/README.md`.
+%{ endif ~}
+
+## Invariants
+
+- **Visibility is always written.** `pub` on exports, `priv` on everything else.
+  A bare item is public today.
+- **Always pass `--db`.**
+- **Fix lint warnings, read lint advice.**
+- **Look symbols up.** `blood map --sig`, `blood show --docs` and `blood guide`,
+  not memory.
+- **A package test must be able to fail.** A new behaviour gets a planted defect
+  in `tests/defects.txt`, and a new ownership or privacy rule gets a case in
+  `tests/refused/`.
+- **Dependencies are checked twice.** The compiler refuses a dependency the
+  manifest does not declare. `tools/depcheck` refuses one that
+  `tests/allowed-deps.txt` does not list.
+%{ if blood_ffi ~}
+- **FFI packages are trusted code.** `std.Unsafe` needs an `ffi` block in
+  `package.blood` that lists every symbol. Keep `extern service` declarations
+  `priv`. Prove a C layout by round trip against the oracle in
+  `tests/conformance/`, not by reading the header.
+%{ endif ~}
+%{ if blood_spikes ~}
+- **Spikes stay.** They are rerun on every toolchain upgrade, and a result
+  applies to one compiler.
+- **Evidence before status.** Say a capability works only with a record under
+  `docs/evidence/`, and say what the spike did not cover.
+%{ endif ~}

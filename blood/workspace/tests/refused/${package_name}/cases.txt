@@ -1,0 +1,11 @@
+# One case per line: case diagnostic [text the diagnostic must contain].
+#
+# tests/run.sh builds CASE.blood as a package named `consumer` that depends
+# on every package under pkg/, and runs `blood check`. `ok` means the case
+# must be accepted. Anything else names the one kind of diagnostic the
+# compiler must report, as printed after "rejected".
+#
+# Add a case for every rule a package relies on the compiler to enforce.
+accepted ok
+forge_greeting privacy_violation
+read_name sealed_field_read `name` is private

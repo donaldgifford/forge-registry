@@ -1,0 +1,23 @@
+namespace c_abi
+
+/// The Blood side of `struct sample` in oracle.c. Padding is written as a
+/// field, so the layout is what the source says.
+@repr(C) @derive(Copy)
+pub struct Sample {
+    pub kind: u8
+    pub pad: [u8; 3]
+    pub count: u32
+    pub addr: u64
+}
+
+/// The C oracle. Private: only this package's tests call it.
+priv extern service Oracle {
+    fn size_of() -> u64 = "abi_sizeof"
+    fn offset_of(field: u32) -> u64 = "abi_offsetof"
+    fn fill(mut s: Sample) = "abi_fill"
+    fn check(s: Sample) -> u32 = "abi_check"
+}
+
+priv fn zero() -> Sample {
+    Sample { kind: 0, pad: [0; 3], count: 0, addr: 0 }
+}

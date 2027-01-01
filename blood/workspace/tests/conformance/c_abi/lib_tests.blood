@@ -1,0 +1,28 @@
+namespace c_abi
+
+test "C reads what Blood wrote" {
+    let s = Sample { kind: 0xA1, pad: [0; 3], count: 0xB1B2B3B4, addr: 0xC1C2C3C4C5C6C7C8 }
+    provide { Oracle } { assert Oracle.check(s) == 0 }
+}
+
+test "Blood reads what C wrote" {
+    let s = zero()
+    provide { Oracle } { Oracle.fill(mut s) }
+    assert s.kind == 0xA1
+    assert s.count == 0xB1B2B3B4
+    assert s.addr == 0xC1C2C3C4C5C6C7C8
+}
+
+test "a wrong field is named" {
+    let s = Sample { kind: 0xA1, pad: [0; 3], count: 0, addr: 0xC1C2C3C4C5C6C7C8 }
+    provide { Oracle } { assert Oracle.check(s) == 2 }
+}
+
+test "sizes and offsets match C" {
+    provide { Oracle } {
+        assert Oracle.size_of() == 16
+        assert Oracle.offset_of(0) == 0
+        assert Oracle.offset_of(1) == 4
+        assert Oracle.offset_of(2) == 8
+    }
+}
