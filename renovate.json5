@@ -14,4 +14,28 @@
     "github>donaldgifford/renovate-config:kubernetes",
     "github>donaldgifford/renovate-config:argocd",
   ],
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Default of the blood_version variable in the blood blueprints",
+      managerFilePatterns: ["/^blood/[^/]+/blueprint\\.hcl$/"],
+      matchStrings: [
+        "variable \"blood_version\" \\{[\\s\\S]*?default\\s*=\\s*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\"",
+      ],
+      depNameTemplate: "anomalyco/blood",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.*)$",
+    },
+  ],
+  packageRules: [
+    {
+      // The PR fails the Blueprint Version Gate until someone bumps each
+      // blueprint's `version`. That is the point: render with the new
+      // release and run `just check` in the result before bumping.
+      description: "Blood default: one PR for every blood blueprint, never automerged",
+      matchPackageNames: ["anomalyco/blood"],
+      groupName: "blood toolchain default",
+      automerge: false,
+    },
+  ],
 }
