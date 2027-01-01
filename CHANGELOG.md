@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2027-01-01
+
+### Blueprint Changes
+
+- *(blood/workspace)* Add the blood category and a workspace blueprint ([#49](https://github.com/donaldgifford/forge-registry/issues/49))
+
 ## [0.2.0] - 2026-12-05
 
 ### Features

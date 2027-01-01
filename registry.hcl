@@ -154,8 +154,9 @@ blueprint "go/k8s" {
 }
 
 blueprint "blood/workspace" {
-  path        = "blood/workspace"
-  description = "Blood workspace: packages under pkg/, an example program, and a test gate"
-  version     = "0.1.0"
-  tags        = ["blood", "workspace"]
+  path          = "blood/workspace"
+  description   = "Blood workspace: packages under pkg/, an example program, and a test gate"
+  version       = "0.1.0"
+  tags          = ["blood", "workspace"]
+  latest_commit = "a0b4d2bc1001c0a13a2e6c98fa8705b6dea60a67"
 }
