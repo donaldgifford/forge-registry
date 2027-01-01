@@ -1,0 +1,5 @@
+namespace demo
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, ${package_name}.EmptyName } {
+    std.sys.Stdio.write_out(${package_name}.Greeting.new("world")?.text())?
+}

@@ -1,0 +1,9 @@
+Package {
+    name: "c_abi"
+    version: "0.1.0"
+    caps: []
+    ffi: Ffi {
+        symbols: ["abi_*"]
+        common: Link { c_sources: ["oracle.c"] }
+    }
+}

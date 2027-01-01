@@ -1,0 +1,23 @@
+namespace ${package_name}
+
+/// Why `Greeting.new` refused a name.
+@derive(Copy)
+pub struct EmptyName {}
+
+/// A greeting for one name. The only way to build one is `Greeting.new`, so
+/// every `Greeting` holds a name that is not blank.
+pub struct Greeting {
+    priv name: str
+}
+
+/// Builds a greeting for `name`, with the space around it removed.
+pub fn Greeting.new(name: str) -> Greeting fails { EmptyName } {
+    let trimmed = name.trim()
+    if trimmed.is_empty() { fail EmptyName {} }
+    Greeting { name: trimmed.clone() }
+}
+
+/// The line to print.
+pub fn Greeting.text(g: Greeting) -> str {
+    "hello, $${g.name}\n"
+}

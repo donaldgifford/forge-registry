@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install git-cliff
+        uses: jdx/mise-action@v4
+        with:
+          install_args: git-cliff
+      - name: Generate release notes
+        run: git-cliff --latest --strip header --output RELEASE_NOTES.md
+      - name: Create GitHub release
+        run: gh release create "$TAG" --title "$TAG" --notes-file RELEASE_NOTES.md
+        env:
+          GH_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+          TAG: $${{ github.ref_name }}
+
+  # Needs the CARGO_REGISTRY_TOKEN repository secret (a crates.io API token).
+  publish:
+    name: Publish to crates.io
+    runs-on: ubuntu-latest
+    needs: release
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Publish ${crate_name}
+        run: cargo publish -p ${crate_name}
+        env:
+          CARGO_REGISTRY_TOKEN: $${{ secrets.CARGO_REGISTRY_TOKEN }}

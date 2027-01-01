@@ -1,0 +1,26 @@
+//! ${project_description}
+//!
+//! This is the starter crate for `${project_name}`. Replace [`greeting`] with
+//! the real API.
+
+/// Returns a greeting for `name`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(${replace(crate_name, "-", "_")}::greeting("world"), "Hello, world!");
+/// ```
+#[must_use]
+pub fn greeting(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greets_by_name() {
+        assert_eq!(greeting("forge"), "Hello, forge!");
+    }
+}

@@ -20,17 +20,17 @@ blueprint "go/ext" {
 blueprint "rust/std" {
   path          = "rust/std"
   description   = "Rust Standard Repo"
-  version       = "0.3.0"
+  version       = "0.4.0"
   tags          = ["rust", "std"]
-  latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
+  latest_commit = "f74abbf3f078e6ab851921953b6e79428deea9c6"
 }
 
 blueprint "rust/esp32" {
   path          = "rust/esp32"
   description   = "Rust ESP32 Repo"
-  version       = "0.3.0"
+  version       = "0.4.0"
   tags          = ["rust", "esp32"]
-  latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
+  latest_commit = "f74abbf3f078e6ab851921953b6e79428deea9c6"
 }
 
 blueprint "go/kubebuilder" {
@@ -151,4 +151,12 @@ blueprint "go/k8s" {
   version       = "0.3.0"
   tags          = ["go", "k8s", "helm", "docker"]
   latest_commit = "6aaddb4e6a39e9d8f050655ef67c245b42725021"
+}
+
+blueprint "blood/workspace" {
+  path          = "blood/workspace"
+  description   = "Blood workspace: packages under pkg/, an example program, and a test gate"
+  version       = "0.1.0"
+  tags          = ["blood", "workspace"]
+  latest_commit = "a0b4d2bc1001c0a13a2e6c98fa8705b6dea60a67"
 }

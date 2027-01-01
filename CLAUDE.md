@@ -20,9 +20,12 @@ go/                     # Go blueprints
 ├── std/                # Go standard blueprint (minimal)
 └── ext/                # Go extended blueprint (more variables, CI, security workflow)
 rust/                   # Rust blueprints
-├── _defaults/          # Shared Rust defaults (Makefile, Cargo.toml, clippy/rustfmt, CI workflows)
-├── std/                # Rust standard blueprint
-└── esp32/              # Rust ESP32 embedded blueprint
+├── _defaults/          # Shared Rust defaults (justfile, mise.toml, Cargo workspace, clippy/rustfmt/deny, CI workflows)
+├── std/                # Rust standard blueprint (workspace + one library crate)
+└── esp32/              # Rust ESP32-C3 blueprint (host workspace + firmware/ ESP-IDF crate)
+blood/                  # Blood blueprints
+├── _defaults/          # Shared Blood defaults (justfile, mise.toml.tmpl with the Blood pin, Renovate manager, CI, CLAUDE.md)
+└── workspace/          # Blood workspace blueprint (pkg/, examples/, test gate, optional FFI conformance and spikes)
 ```
 
 Each blueprint has a `blueprint.hcl` defining its name, variables, hooks, sync
@@ -55,7 +58,7 @@ index is `registry.hcl` at the repo root.
   Conditions reference variables bare (`when = git_provider.name != "github"`),
   while `validation` conditions use the `var.` namespace.
 
-- **`git_provider` is an object**, declared identically in all 19 blueprints:
+- **`git_provider` is an object**, declared identically in all 20 blueprints:
   `object({ name, org, host, renovate_config_prefix })`. Templates traverse it
   (`${git_provider.org}`), conditions test `git_provider.name`, and validations
   use `var.git_provider.name`. Objects **replace wholesale** — forge has no
@@ -67,7 +70,13 @@ index is `registry.hcl` at the repo root.
 - **Template files** use `.tmpl` extension and HCL2 syntax. Files without
   `.tmpl` are copied verbatim and never parsed by the engine.
 - **`_defaults/` directories** provide inherited files — category-level defaults
-  override registry-level defaults (last wins).
+  override registry-level defaults (last wins), and the blueprint directory
+  overrides both. A later layer **replaces the whole file; nothing is merged**.
+  Files are matched on the source name _including_ `.tmpl`, so `justfile.tmpl`
+  replaces `justfile.tmpl`, but `mise.toml.tmpl` does not replace `mise.toml`:
+  both render to the same output path and the later layer silently wins while
+  the lockfile records two entries. Keep the name identical across layers, or
+  list the inherited one in `defaults { exclude }`.
 - **`rename` blocks in blueprint.hcl** map template directory names (e.g.,
   `${project_name}/`) to their output location (`.`). The template directory
   name itself uses `${project_name}` syntax, not `{{project_name}}`.
@@ -128,15 +137,15 @@ change how you make edits:
   `scripts/bump-blueprint.sh <category>/<name> <major|minor|patch>`, and see
   what the gate wants with `scripts/check-blueprint-bump.sh`.
 - **Editing a shared default fans out.** A change under the root `_defaults/`
-  needs a bump on all 19 blueprints; under `<category>/_defaults/`, on that
+  needs a bump on all 20 blueprints; under `<category>/_defaults/`, on that
   category's blueprints.
 - **Every PR carries exactly one release label**: `major`, `minor`, `patch`, or
   `dont-release`. Docs-only changes take `dont-release`. A blueprint change plus
   `dont-release` is rejected by the gate.
 - **PR titles must be conventional commits.** The repo squash-merges, so the
   title becomes the commit subject and is the only input `git-cliff` gets. A
-  scope of `<category>/<name>` (categories `bun|go|homelab|rust|std`) routes the
-  entry into the **Blueprint Changes** section.
+  scope of `<category>/<name>` (categories `blood|bun|go|homelab|rust|std`)
+  routes the entry into the **Blueprint Changes** section.
 - **Shell scripts are tested.** `shellcheck`, `shfmt -i 2 -ci`, and bats suites
   under `scripts/test/` and `.github/actions/pr-semver-tag/test/` all run in CI.
 

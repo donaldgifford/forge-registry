@@ -11,6 +11,7 @@ repo).
 | `go-k8s.forge-vars.hcl`     | Full go/k8s example — every variable, GHCR train       |
 | `go-k8s-ecr.forge-vars.hcl` | Overlay flipping the release train to ECR              |
 | `go-cli.forge-vars.hcl`     | Full go/cli example — the multi-provider surface       |
+| `rust-esp32.forge-vars.hcl` | Full rust/esp32 example; also valid for rust/std       |
 | `forgejo.forge-vars.hcl`    | Overlay retargeting any blueprint at `git.fartlab.dev` |
 
 ## Usage

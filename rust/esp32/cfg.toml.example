@@ -1,0 +1,9 @@
+# Firmware configuration, compiled into the binary by firmware/build.rs.
+#
+# Copy this file to cfg.toml and edit it for your board. cfg.toml is
+# git-ignored, so credentials placed there are not committed. When cfg.toml
+# does not exist, the build embeds this file instead.
+
+[settings]
+# Example setting; replace with what your firmware reads.
+heartbeat_secs = 10

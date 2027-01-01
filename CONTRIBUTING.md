@@ -78,8 +78,8 @@ anything that changes required variables or removes files is `major`.
 Two things are worth knowing about what counts as "a blueprint change":
 
 - Editing a shared default counts for everything that inherits it. A change
-  under `_defaults/` at the registry root fans out to all 19 blueprints, and all
-  19 need a bump. A change under `go/_defaults/` fans out to the Go blueprints
+  under `_defaults/` at the registry root fans out to all 20 blueprints, and all
+  20 need a bump. A change under `go/_defaults/` fans out to the Go blueprints
   only.
 - `registry.hcl` is not yours to edit. The release job regenerates it. See
   below.

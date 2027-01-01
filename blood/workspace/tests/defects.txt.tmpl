@@ -1,0 +1,11 @@
+# Planted defects, one per line: description|file|sed expression.
+#
+# tests/run.sh applies each expression to a copy of the file and runs the
+# tests. The tests have to fail. A defect they accept is behaviour they do
+# not cover. A defect must compile: one the compiler refuses was never put
+# to a test, and is counted as a failure of the gate.
+#
+# Add a line for every new behaviour.
+
+a blank name is accepted|pkg/${package_name}/lib.blood|s/if trimmed.is_empty() { fail EmptyName {} }/if trimmed.len() > 4096 { fail EmptyName {} }/
+the name is not trimmed|pkg/${package_name}/lib.blood|s/Greeting { name: trimmed.clone() }/Greeting { name: name.clone() }/

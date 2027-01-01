@@ -1,0 +1,28 @@
+//! ESP32-C3 firmware for `${project_name}`.
+//!
+//! Build and flash through the `just firmware-*` recipes; see the README.
+
+use std::thread;
+use std::time::Duration;
+
+use log::info;
+
+/// Config compiled into the firmware: `cfg.toml` at the repository root if it
+/// exists, otherwise `cfg.toml.example`. `build.rs` picks the file.
+const CONFIG_TOML: &str = include_str!(concat!(env!("OUT_DIR"), "/cfg.toml"));
+
+fn main() {
+    esp_idf_svc::sys::link_patches();
+    esp_idf_svc::log::EspLogger::initialize_default();
+
+    let name = env!("CARGO_PKG_NAME");
+    let version = env!("CARGO_PKG_VERSION");
+    info!("{}", ${replace(crate_name, "-", "_")}::boot_banner(name, version));
+    // Only the size is logged: cfg.toml may hold credentials.
+    info!("embedded config: {} bytes", CONFIG_TOML.len());
+
+    loop {
+        thread::sleep(Duration::from_secs(10));
+        info!("still running");
+    }
+}

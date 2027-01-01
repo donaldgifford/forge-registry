@@ -1,0 +1,28 @@
+//! Hardware-independent logic for `${project_name}`.
+//!
+//! Everything in this crate builds and tests on the host. The `firmware/`
+//! crate depends on it and adds the ESP-IDF specifics, so keep anything that
+//! can be tested without a board here.
+
+/// Returns the line the firmware logs when it boots.
+///
+/// # Examples
+///
+/// ```
+/// let banner = ${replace(crate_name, "-", "_")}::boot_banner("demo", "0.1.0");
+/// assert_eq!(banner, "demo v0.1.0 booting");
+/// ```
+#[must_use]
+pub fn boot_banner(name: &str, version: &str) -> String {
+    format!("{name} v{version} booting")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boot_banner_names_the_firmware() {
+        assert_eq!(boot_banner("fw", "1.2.3"), "fw v1.2.3 booting");
+    }
+}

@@ -12,6 +12,7 @@ project templates (blueprints) that `forge` uses to scaffold new repositories.
 │   ├── _defaults/       # Shared Go defaults (justfile, CI workflows, mise, ...)
 │   └── std/ ext/ cli/ docker/ k8s/ kubebuilder/
 ├── rust/                # Rust blueprints (std, esp32)
+├── blood/               # Blood blueprints (workspace)
 ├── bun/                 # Bun blueprints (std)
 ├── homelab/             # Homelab blueprints (go, k8s, charts, tf-*, ...)
 └── std/                 # Generic blueprints (docs, new)

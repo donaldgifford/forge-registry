@@ -1,0 +1,106 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with
+code in this repository.
+
+## Project Overview
+
+${project_description}
+
+Firmware for the ESP32-C3 (RISC-V, `riscv32imc-esp-espidf`), written in Rust on
+ESP-IDF.
+
+## Architecture
+
+A host workspace plus a separate firmware crate:
+
+- **`crates/${crate_name}/`** — pure Rust library. No hardware dependencies; it
+  compiles and tests on the host. Logic that can be tested without a board
+  belongs here.
+- **`firmware/`** — ESP32-C3 binary (NOT in the workspace). Depends on
+  `${crate_name}` and `esp-idf-svc`. Its `Cargo.toml` has an empty
+  `[workspace]` table, which makes it its own workspace root.
+
+## Build Commands
+
+Tasks run through [just](https://just.systems/); `just` with no arguments lists
+every recipe. There is no Makefile.
+
+### Core library (host — all tests run here)
+
+```bash
+just build      # cargo build --workspace
+just clippy     # cargo clippy --workspace --all-targets -- -D warnings
+just test       # cargo nextest run --workspace
+just test-doc   # doctests (nextest does not run them)
+just fmt-check  # rustfmt (host + firmware) and taplo, check only
+just check      # pre-commit gate: fmt-check, clippy, test
+just ci         # everything CI runs, plus the YAML/Markdown/workflow linters
+```
+
+### Firmware (ESP32-C3 cross-compilation)
+
+```bash
+just firmware-build  # cargo build in firmware/, on the pinned nightly
+just firmware-run    # build + flash + serial monitor
+just firmware-clean  # remove firmware build artifacts
+```
+
+Build the firmware only through these recipes. Do not run `cargo build` in
+`firmware/` directly; see Development Environment for why.
+
+### Run a single test
+
+Arguments after `just test` go to nextest:
+
+```bash
+just test banner
+just test -E "'test(=tests::boot_banner_names_the_firmware)'"
+```
+
+## Development Environment
+
+Managed via [mise](https://mise.jdx.dev/). Run `mise trust && mise install` to
+set up Rust, `just`, the lint and test tools, and the firmware tools `ldproxy`,
+`espflash`, `cmake`, and `ninja`. Then run `just ci`.
+
+There are two toolchains:
+
+- **Host:** the stable Rust pinned in `mise.toml`. The minimum supported Rust
+  version is separate: it is `rust-version` in the root `Cargo.toml`, and the
+  MSRV job in CI reads it from there.
+- **Firmware:** a dated nightly with `rust-src`, pinned in
+  `firmware/rust-toolchain.toml`, for `build-std`.
+
+Under mise, plain `cargo` always runs the host toolchain and ignores both
+`firmware/rust-toolchain.toml` and `RUSTUP_TOOLCHAIN`. A plain `cargo build` in
+`firmware/` therefore fails with ``can't find crate for `core` ``. The
+`just firmware-*` recipes read the channel from `firmware/rust-toolchain.toml`
+and pass `cargo +<channel>`.
+
+ESP-IDF v5.3.3 is downloaded into `firmware/.embuild/` on the first firmware
+build.
+
+## Key Design Decisions
+
+- `firmware/Cargo.toml` uses an empty `[workspace]` table instead of a root
+  `exclude`. With `exclude`, `cargo fmt --manifest-path firmware/Cargo.toml`
+  fails, and inside a git worktree the parent checkout's `Cargo.toml` is also an
+  ancestor.
+- The firmware nightly is pinned to a date. Newer nightlies cannot build `std`
+  for ESP-IDF; the comment in `firmware/rust-toolchain.toml` says when to move
+  it.
+- `firmware/Cargo.lock` is committed.
+- `.embuild/` is git-ignored and excluded from taplo and yamllint. ESP-IDF's
+  files break both linters.
+- `firmware/build.rs` embeds `cfg.toml` from the repository root if present,
+  else `cfg.toml.example`. `/cfg.toml` is git-ignored so local secrets are
+  never committed. Do not log the embedded config.
+- CI formats the firmware crate but does not cross-compile it.
+- Every member crate has `[lints] workspace = true` in its `Cargo.toml`. Without
+  it the lints in the root `Cargo.toml` do not apply to that crate.
+- `missing_docs` is on: every public item needs a doc comment.
+- `unsafe` blocks need a `// SAFETY:` comment (`undocumented_unsafe_blocks` is
+  denied).
+- `just ci` is the single command that reproduces CI. Run it before opening a
+  PR.

@@ -1,0 +1,14 @@
+namespace ${package_name}
+
+test "greets a name" {
+    assert Greeting.new("blood")?.text() == "hello, blood\n"
+}
+
+test "trims the name" {
+    assert Greeting.new("  blood ")?.text() == "hello, blood\n"
+}
+
+test "refuses a blank name" {
+    let got = try Greeting.new("   ")
+    assert got.is_err()
+}

@@ -212,8 +212,10 @@ has_noop_label() {
 version_bumped() {
   local base="$1" blueprint="$2"
 
-  git diff "${base}...HEAD" -- "${blueprint}/blueprint.hcl" |
-    grep -qE '^\+version[[:space:]]*='
+  # Not a pipe: under pipefail, `grep -q` exiting early can fail the
+  # pipeline through SIGPIPE on the writer (SC2337).
+  grep -qE '^\+version[[:space:]]*=' \
+    < <(git diff "${base}...HEAD" -- "${blueprint}/blueprint.hcl")
 }
 
 main() {

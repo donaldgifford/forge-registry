@@ -1,0 +1,36 @@
+[package]
+name = "${project_name}-firmware"
+version = "0.1.0"
+edition = "2024"
+%{ if license != "none" ~}
+license = "${license}"
+%{ endif ~}
+publish = false
+
+# Standalone workspace root: the firmware cross-compiles for ESP32-C3 on nightly
+# and is deliberately kept out of the host workspace in ../Cargo.toml.
+#
+# Keep this empty table rather than adding `exclude = ["firmware"]` to the root
+# manifest: with `exclude`, `cargo fmt --manifest-path firmware/Cargo.toml`
+# fails, and inside a git worktree the parent checkout's Cargo.toml is an
+# ancestor as well.
+[workspace]
+
+[[bin]]
+name = "${project_name}-firmware"
+harness = false
+
+[dependencies]
+${crate_name} = { path = "../crates/${crate_name}" }
+esp-idf-svc = { version = "0.51", features = ["binstart", "critical-section"] }
+log = "0.4"
+
+[build-dependencies]
+embuild = "0.33"
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true
+opt-level = 1

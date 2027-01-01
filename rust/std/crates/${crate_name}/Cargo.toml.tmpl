@@ -1,0 +1,19 @@
+[package]
+name = "${crate_name}"
+version = "0.1.0"
+description = "${project_description}"
+edition.workspace = true
+rust-version.workspace = true
+%{ if license != "none" ~}
+license.workspace = true
+%{ else ~}
+publish = false
+%{ endif ~}
+repository.workspace = true
+
+[dependencies]
+
+# Opt in to the lints in the root Cargo.toml. Without this table they do not
+# apply to this crate.
+[lints]
+workspace = true
