@@ -63,7 +63,7 @@ commit_parsers = [
   # pin by version. That matters more to a reader than whether it was
   # a feat or a fix, so those commits get their own section instead of
   # being scattered across the type groups.
-  { message = "^[a-z]+\\((bun|go|homelab|rust|std)/[a-z0-9-]+\\)", group = "<!-- 00 -->Blueprint Changes" },
+  { message = "^[a-z]+\\((blood|bun|go|homelab|rust|std)/[a-z0-9-]+\\)", group = "<!-- 00 -->Blueprint Changes" },
   { message = "^feat", group = "<!-- 01 -->Features" },
   { message = "^fix", group = "<!-- 02 -->Bug Fixes" },
   { message = "^refactor", group = "<!-- 03 -->Refactor" },

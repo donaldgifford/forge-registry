@@ -1,0 +1,7 @@
+namespace consumer
+
+// A greeting built by hand would skip the blank-name check.
+pub fn forge_greeting() -> str {
+    let g = ${package_name}.Greeting { name: "" }
+    g.text()
+}

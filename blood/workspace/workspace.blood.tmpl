@@ -1,0 +1,4 @@
+Workspace {
+    members: ["pkg/${package_name}", "examples/demo"%{ if blood_ffi }, "tests/conformance/c_abi"%{ endif }]
+    toolchain: "${blood_version}"
+}

@@ -1,0 +1,7 @@
+namespace consumer
+
+// The name is private. Another package reads it through `text`.
+pub fn read_name() -> str fails { ${package_name}.EmptyName } {
+    let g = ${package_name}.Greeting.new("blood")?
+    g.name.clone()
+}

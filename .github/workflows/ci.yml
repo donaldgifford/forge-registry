@@ -63,7 +63,7 @@ jobs:
           requireScope: false
           scopes: |
             [a-z0-9-]+
-            (bun|go|homelab|rust|std)/[a-z0-9-]+
+            (blood|bun|go|homelab|rust|std)/[a-z0-9-]+
 
   # The shell that gates and releases the registry is the only code in
   # this repo, so it is the only thing with unit tests.

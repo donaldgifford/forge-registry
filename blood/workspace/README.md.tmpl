@@ -1,0 +1,66 @@
+# ${project_name}
+
+${project_description}
+
+## Setup
+
+Tools are pinned in `mise.toml` and installed by [mise](https://mise.jdx.dev),
+the [Blood](https://github.com/anomalyco/blood) toolchain included:
+
+```bash
+mise trust && mise install
+just check
+```
+
+`just check` runs the linters, `blood check` and `blood lint`, and the tests. If
+it passes, the checkout is ready to work in.
+
+Blood also needs a C compiler: Clang 16 or newer, and on arm64 Linux and macOS
+Clang 18 or newer, or Apple Clang 17 or newer.
+
+## Usage
+
+`just` with no arguments lists every recipe. The ones used most:
+
+```bash
+just blood      # blood check, then blood lint
+just test       # the package gate%{ if blood_spikes }, then every spike%{ endif }
+just lint       # markdown, YAML, shell, workflows and docz documents
+just check      # all of the above, before a commit
+```
+
+Run the example program from its directory:
+
+```bash
+cd examples/demo && blood run
+```
+
+## Layout
+
+```text
+workspace.blood           workspace members and the pinned Blood version
+pkg/                      packages, starting with pkg/${package_name}/
+examples/demo/            a program that uses it
+tests/run.sh              package gate: tests, dependencies, misuse cases, planted defects
+tests/refused/            code the compiler must reject
+tests/defects.txt         defects the tests must catch
+tests/allowed-deps.txt    dependencies the design allows
+%{ if blood_ffi ~}
+tests/conformance/        checks against a C oracle
+%{ endif ~}
+tools/depcheck/           refuses a dependency the allowlist lacks
+%{ if blood_spikes ~}
+spikes/                   experiments, rerun on every Blood upgrade
+docs/evidence/            what each experiment showed
+%{ endif ~}
+justfile                  task runner
+mise.toml                 pinned tools, Blood included
+```
+
+Blood is pre-alpha and breaks between releases. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the upgrade procedure and the branch and
+commit conventions, and `CLAUDE.md` for the development notes.
+
+## License
+
+${license}

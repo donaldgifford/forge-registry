@@ -39,7 +39,7 @@ scripts/check-blueprint-bump.sh
 ```
 
 It accounts for inheritance fan-out, which is easy to get wrong by hand. A
-change under the registry root `_defaults/` obligates all 19 blueprints; a
+change under the registry root `_defaults/` obligates all 20 blueprints; a
 change under `<category>/_defaults/` obligates that category's blueprints.
 
 ## Process

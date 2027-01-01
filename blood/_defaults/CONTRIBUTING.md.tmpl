@@ -1,0 +1,119 @@
+# Contributing to ${project_name}
+
+Thank you for your interest in contributing. This document covers how to report
+issues, propose changes, and submit pull requests.
+
+## Quick start
+
+```bash
+mise install    # just, the linters and the Blood toolchain, pinned in mise.toml
+just check      # lint, then blood check and blood lint, then the tests
+```
+
+`just --list` enumerates every recipe.
+
+## Reporting issues
+
+Use [issues](https://${git_provider.host}/${git_provider.org}/${project_name}/issues) for:
+
+- **Bug reports.** Include the output of `blood --version`, the command you ran,
+  and the error you saw.
+- **Feature requests.** Describe the problem you are trying to solve, not just
+  the solution you have in mind.
+- For larger proposals, open an RFC document with `docz create rfc` and link it
+  from the issue.
+
+## Development setup
+
+### Prerequisites
+
+- [mise](https://mise.jdx.dev) installs the pinned tools from `mise.toml`,
+  including `just` and the Blood toolchain.
+- A C compiler. Blood needs Clang 16 or newer, and on arm64 Linux and macOS it
+  needs Clang 18 or newer, or Apple Clang 17 or newer.
+
+```bash
+git clone https://${git_provider.host}/${git_provider.org}/${project_name}.git
+cd ${project_name}
+mise trust && mise install
+just check
+```
+
+## Making changes
+
+### 1. Create a branch
+
+Branch names follow the pattern `<type>/<short-description>`:
+
+```bash
+git checkout -b feat/parse-headers
+git checkout -b fix/empty-input
+git checkout -b docs/contributing-guide
+```
+
+Types: `feat`, `fix`, `docs`, `chore`, `refactor`
+
+### 2. Make your changes
+
+- Keep changes focused. One logical change per PR.
+- Write visibility on every item: `pub` on exports, `priv` on everything else. A
+  bare item is public.
+- Add or update tests for any code you change.
+- Run `just check` before pushing.
+
+### 3. Commit
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```text
+feat(parse): accept folded headers
+fix(parse): refuse an empty name
+docs: describe the upgrade procedure
+```
+
+Format:
+
+```text
+<type>(<scope>): <imperative subject>
+
+<optional body explaining why, not what>
+```
+
+### 4. Open a pull request
+
+Push your branch and open a PR against `main`. The PR description should:
+
+- Explain what changed and why
+- Link to the related issue (if any) with `Fixes #123` or `Refs #123`
+- Include a test plan or describe how you verified the change
+
+## Upgrading Blood
+
+Blood is pre-alpha and breaks between releases with no compatibility layer, so
+an upgrade is a procedure and not a version bump. Renovate opens one PR for
+every pin and never merges it. Work through these steps on that branch, or on
+your own.
+
+The version is written in `mise.toml` and as `toolchain:` in every
+`workspace.blood`. Nothing else names it.
+
+1. Set the new version in `mise.toml` and run `mise install`. `blood --version`
+   now prints it. Commit the change: step 3 wants a clean tree.
+2. Fetch the docs for the new version with the `blood-reference` skill, then
+   read `UPGRADE.md` and `api-diff.txt` in `docs/blood/VERSION/`.
+3. In each directory that `blood_roots` lists in the `justfile`, run
+   `BLOOD_TOOLCHAIN=local blood rewrite --to NEW --from OLD` and read the notes
+   it prints. Run it again with `--apply` to rewrite the code and bump
+   `toolchain:`. Go straight to the target release: a new compiler refuses pins
+   below its own floor, so stepping through the releases in between does not
+   work.
+4. Run `just check`.
+%{ if blood_spikes ~}
+5. Add a row to the Reruns table in `docs/evidence/README.md`. A result applies
+   to one compiler.
+%{ endif ~}
+
+## License
+
+By contributing you agree that your contributions will be licensed under this
+project's license, named in [README.md](README.md).
